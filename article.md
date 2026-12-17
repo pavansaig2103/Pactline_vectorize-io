@@ -2,15 +2,13 @@
 
 I built PACTLINE around a familiar failure mode in conversational AI: the answer can be good in the moment, but the next conversation often starts as if the previous one never happened. That is awkward for a client relationship. The important detail may not be a fact about a company; it may be a promise we made, a dependency that has stalled twice, or a preference someone mentioned weeks earlier.
 
-PACTLINE is my client relationship and commitment intelligence application. It stores operational records in SQLite and uses Hindsight for contextual memory.
+PACTLINE is my client relationship and commitment intelligence application. Its source is [Pactline_vectorize-io on GitHub](https://github.com/pavansaig2103/Pactline_vectorize-io). SQLite stores operational records; Hindsight provides contextual memory.
 
 ## Why a conversation needs memory
 
 A language model request is bounded by the context supplied to it. Unless an application brings earlier information into a later request, the model cannot reliably account for what happened before. A larger transcript is not enough: conversations accumulate, relevant passages become harder to locate, and a transcript does not represent the current state of a promise.
 
-That distinction matters in client work. “We will send the pilot by November 20” is a commitment with an owner, deadline and status. “Security approval is still waiting on the documents we have not sent” is context that links multiple conversations and explains a blocker. A useful assistant needs both the durable record and the ability to retrieve relevant history when someone asks a question later.
-
-I use [Hindsight](https://github.com/vectorize-io/hindsight) as the memory layer, with its [documentation](https://hindsight.vectorize.io/) describing the retain, recall and reflect operations. The project’s framing of [agent memory](https://vectorize.io/what-is-agent-memory) is helpful here: memory is a system capability around the model, not simply a longer prompt.
+That distinction matters in client work. “We will send the pilot by November 20” is a commitment with an owner, deadline and status. “Security approval is still waiting on the documents we have not sent” is context that links multiple conversations and explains a blocker. I use [Hindsight](https://github.com/vectorize-io/hindsight) as the memory layer, with its [documentation](https://hindsight.vectorize.io/) describing the retain, recall and reflect operations. The project’s framing of [agent memory](https://vectorize.io/what-is-agent-memory) is helpful here: memory is a system capability around the model, not simply a longer prompt.
 
 ## Records and contextual memory have different jobs
 
@@ -27,6 +25,10 @@ The frontend is a Next.js App Router application using React and TypeScript, cal
 Each client’s memory bank ID is derived from the configured demo tenant ID and the client UUID. The caller does not supply a bank ID. The backend checks for a bank before creating it, then records memory operations—including whether they succeeded or failed—in SQLite. This gives the interface an operation trail without treating a failed remote call as a successful memory write.
 
 > **[Insert architecture diagram here]** Show the Next.js UI calling FastAPI; FastAPI writing client, interaction and commitment records to SQLite; and the backend sending retain/recall/reflect requests to Hindsight Cloud. Include Groq on the extraction and answer paths. Label SQLite as the source of structured commitment state and Hindsight as contextual memory.
+
+![PACTLINE dashboard overview](screenshots/dashboard-overview.png)
+
+*Local dashboard run. Northstar is present as a client, but this local database has no interactions or commitments.*
 
 For a new interaction, the backend stores it, asks Groq to extract facts, commitments, blockers and concerns, then builds and retains Hindsight content. Bank IDs are deterministic:
 
@@ -67,7 +69,6 @@ The seed script defines a concrete example rather than relying on a generated st
 
 The seed creates three structured commitments in SQLite: “API integration pilot” (High, Blocked, due November 20, assigned to the Pactline account manager); “Security documentation” (High, Pending, assigned to the Pactline technical lead); and “Quarterly review preparation” (High, At Risk, assigned to the Pactline account team and dependent on the pilot). The seed code explicitly sets these values. They are not evidence that Groq extracted those exact statuses or owners from a live conversation. It also retains the five chronological interaction texts into the Northstar Hindsight bank, recording the result of each operation.
 
-> **[Insert screenshot here]** Capture the Northstar interaction timeline with all five dated entries visible. A second screenshot can show the three commitment rows and their seeded statuses. Use a freshly seeded environment so the screenshot represents this fixture.
 
 ## What changes when earlier context is available
 
@@ -75,7 +76,9 @@ With this example in memory, a question about what delayed the integration can b
 
 Memory does not guarantee a correct answer. It lets the application retrieve earlier evidence and present it with operational state, instead of reconstructing a relationship from the current turn alone. The UI exposes operation status, so users can distinguish a completed recall from a failed one.
 
-> **[Insert screenshot here]** Show the agent question “What has delayed the integration?” with the answer and verified commitment section visible. If the answer depends on a live Hindsight and Groq configuration, capture the actual response and retain the operation trace as supporting context.
+![PACTLINE AI Agent mode](screenshots/agent-mode.png)
+
+*I ran the question "What has delayed the integration?" in AI Agent mode. This local environment has no Groq or Hindsight credentials, so the screenshot shows the application fallback rather than a generated answer or live recall.*
 
 ## Engineering lessons and limits
 

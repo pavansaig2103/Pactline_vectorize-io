@@ -17,7 +17,6 @@ try:
     from .database import Base, SessionLocal, engine
     from .models.models import Tenant, Client, Interaction, Commitment, MemoryOperation, AuditLog
     from .services.hindsight_service import HindsightService
-    from .main import bank_id as unused_bank_id
 except ImportError:
     from app.config import settings
     from app.database import Base, SessionLocal, engine
@@ -104,6 +103,7 @@ def seed_demo(reset: bool = False) -> int:
     db = SessionLocal()
     retained = 0
     failures: list[str] = []
+    hs = None
 
     if not settings.HINDSIGHT_API_KEY:
         print("ERROR: HINDSIGHT_API_KEY is not configured.", file=sys.stderr)
@@ -324,6 +324,8 @@ def seed_demo(reset: bool = False) -> int:
         return 0
     finally:
         db.close()
+        if hs and hs.client:
+            hs.client.close()
 
 
 def main() -> None:

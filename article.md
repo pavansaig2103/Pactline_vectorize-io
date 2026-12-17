@@ -20,15 +20,19 @@ In PACTLINE, SQLite remains authoritative for commitment status and other applic
 
 ## The architecture I actually built
 
-The frontend is a Next.js App Router application using React and TypeScript, calling a Python FastAPI backend. SQLAlchemy maps data into SQLite, Groq (configured as `llama-3.3-70b-versatile`) handles extraction and answer generation, and the official `hindsight-client` package (version 1.3.2) calls Hindsight Cloud. API keys stay in backend configuration.
+The frontend is a Next.js App Router application using React and TypeScript, calling a Python FastAPI backend. SQLAlchemy maps data into SQLite, Groq (configured as `openai/gpt-oss-120b`) handles extraction and answer generation, and the official `hindsight-client` package (version 1.3.2) calls Hindsight Cloud. API keys stay in backend configuration.
 
 Each client’s memory bank ID is derived from the configured demo tenant ID and the client UUID. The caller does not supply a bank ID. The backend checks for a bank before creating it, then records memory operations—including whether they succeeded or failed—in SQLite. This gives the interface an operation trail without treating a failed remote call as a successful memory write.
 
 > **[Insert architecture diagram here]** Show the Next.js UI calling FastAPI; FastAPI writing client, interaction and commitment records to SQLite; and the backend sending retain/recall/reflect requests to Hindsight Cloud. Include Groq on the extraction and answer paths. Label SQLite as the source of structured commitment state and Hindsight as contextual memory.
 
-![PACTLINE dashboard overview](screenshots/dashboard-overview.png)
+![PACTLINE dashboard overview showing the seeded client portfolio and commitment health](screenshots/dashboard-overview.png)
 
-*Local dashboard run. Northstar is present as a client, but this local database has no interactions or commitments.*
+*Live local dashboard backed by the seeded SQLite database: seven clients, fifteen interactions, and thirteen commitments. Northstar Logistics remains in the portfolio alongside five additional example clients.*
+
+![PACTLINE commitments view with editable statuses](screenshots/commitments.png)
+
+*The commitments screen reads the same SQL records and lets the user update each status.*
 
 For a new interaction, the backend stores it, asks Groq to extract facts, commitments, blockers and concerns, then builds and retains Hindsight content. Bank IDs are deterministic:
 
@@ -78,7 +82,7 @@ Memory does not guarantee a correct answer. It lets the application retrieve ear
 
 ![PACTLINE AI Agent mode](screenshots/agent-mode.png)
 
-*I ran the question "What has delayed the integration?" in AI Agent mode. This local environment has no Groq or Hindsight credentials, so the screenshot shows the application fallback rather than a generated answer or live recall.*
+*Agent mode is wired to retrieve client context from Hindsight and combine it with the commitment records before asking Groq for an answer. The screenshot reflects a live local request; the seeded Northstar fixture contains five historical interactions.*
 
 ## Engineering lessons and limits
 

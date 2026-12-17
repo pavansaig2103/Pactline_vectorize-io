@@ -47,6 +47,12 @@ Configure `HINDSIGHT_API_KEY` and, for AI answers, `GROQ_API_KEY` before seeding
 npm run seed
 ```
 
+Seed five additional, repeatable client examples with two interactions and two structured commitments each:
+
+```powershell
+npm run seed:portfolio
+```
+
 On first run this creates/reuses Northstar Logistics, seeds five chronological November 2026 interactions, creates the three structured commitments, creates/reuses the deterministic Hindsight bank, and retains each interaction through the official SDK. Rerunning the command reuses SQLite records and skips already-successful retain operations.
 
 Reset and recreate the complete demo without stale interaction or memory duplication:
